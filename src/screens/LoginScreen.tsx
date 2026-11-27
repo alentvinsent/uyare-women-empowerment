@@ -137,7 +137,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLoginSuccess 
                 <div
                   key={partner.shortLabel}
                   title={partner.name}
-                  className="flex h-24 items-center justify-center rounded-2xl bg-white px-4 py-2.5 shadow-md ring-1 ring-white/30 transition hover:scale-[1.01] hover:shadow-lg sm:h-28"
+                  className="flex h-24 items-center justify-center rounded-2xl bg-white px-4 py-2.5 shadow-md ring-1 ring-white/30 transition-shadow hover:shadow-lg sm:h-28"
                 >
                   <img
                     src={partner.logo}
