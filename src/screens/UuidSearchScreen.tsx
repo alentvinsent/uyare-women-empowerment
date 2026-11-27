@@ -1,0 +1,151 @@
+import React, { useState } from 'react';
+import { ArrowRight, Search, UserX } from 'lucide-react';
+import { EntrepreneurRecord } from '../types';
+
+interface UuidSearchScreenProps {
+  records: EntrepreneurRecord[];
+  onSelectRecord: (recordId: string) => void;
+}
+
+export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
+  records,
+  onSelectRecord,
+}) => {
+  const [uuidInput, setUuidInput] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
+  const [matchedRecord, setMatchedRecord] = useState<EntrepreneurRecord | null>(null);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = uuidInput.trim().toLowerCase();
+
+    if (!query) {
+      setHasSearched(true);
+      setMatchedRecord(null);
+      return;
+    }
+
+    const exactMatch = records.find((rec) => rec.id.toLowerCase() === query) ?? null;
+    setMatchedRecord(exactMatch);
+    setHasSearched(true);
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6 pt-4 sm:pt-8">
+      {/* Page Title */}
+      <div>
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0D6E5C]">
+          Record Lookup
+        </p>
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Find an entrepreneur
+        </h1>
+        <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
+          Enter the complete person ID to securely access a record. Partial matches are not
+          supported.
+        </p>
+      </div>
+
+      {/* UUID Search Box Card */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <form onSubmit={handleSearch}>
+          <label
+            htmlFor="uuid-search-input"
+            className="mb-2 block text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500"
+          >
+            Person ID (UUID)
+          </label>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                id="uuid-search-input"
+                type="text"
+                value={uuidInput}
+                onChange={(e) => setUuidInput(e.target.value)}
+                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15"
+              />
+            </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-[#0D6E5C] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 sm:shrink-0"
+            >
+              Search
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Results Area: Completely empty before search */}
+      {hasSearched && (
+        <div>
+          {matchedRecord ? (
+            <button
+              type="button"
+              onClick={() => onSelectRecord(matchedRecord.id)}
+              className="group w-full rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm transition hover:border-[#0D6E5C]/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] sm:p-6"
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-lg font-bold text-slate-900 group-hover:text-[#0D6E5C]">
+                      {matchedRecord.entrepreneurName}
+                    </h2>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        matchedRecord.attendanceStatus === 'Attended'
+                          ? 'bg-[#E6F4F1] text-[#0D6E5C]'
+                          : 'bg-amber-50 text-amber-700'
+                      }`}
+                    >
+                      {matchedRecord.attendanceStatus}
+                    </span>
+                  </div>
+
+                  <p className="mt-1 font-mono text-xs text-slate-400">
+                    {matchedRecord.id}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-8 text-xs">
+                    <div>
+                      <span className="block text-slate-400">Panchayat</span>
+                      <span className="mt-0.5 block font-semibold text-slate-800">
+                        {matchedRecord.panchayatName}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-slate-400">Panchayat ID</span>
+                      <span className="mt-0.5 block font-mono font-semibold text-slate-800">
+                        {matchedRecord.panchayatId}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[#0D6E5C] transition group-hover:bg-[#0D6E5C] group-hover:text-white">
+                  <ArrowRight className="h-4 w-4" />
+                </div>
+              </div>
+            </button>
+          ) : (
+            <div
+              role="status"
+              className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-sm"
+            >
+              <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                <UserX className="h-5 w-5" />
+              </div>
+              <p className="text-sm font-semibold text-slate-800">
+                No matching record found
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Verify the exact Person ID (UUID) and try again.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
