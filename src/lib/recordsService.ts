@@ -1,0 +1,129 @@
+import { AttendanceStatus, EntrepreneurRecord, SurveyResponses } from '../types';
+import { DbEntrepreneurRow, mapDbRowToRecord } from './mappers';
+import { supabase } from './supabase';
+
+const UUID_REGEX =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Officer & Admin: Exact UUID lookup via RLS-protected RPC.
+ * Returns null immediately if input is not a valid UUID format.
+ */
+export async function findByExactUuid(
+    rawUuid: string
+): Promise<EntrepreneurRecord | null> {
+    const trimmed = rawUuid.trim();
+    if (!UUID_REGEX.test(trimmed)) {
+        return null;
+    }
+
+    const { data, error } = await supabase.rpc('find_entrepreneur_by_uuid', {
+        target_uuid: trimmed,
+    });
+
+    if (error) {
+        throw new Error(error.message);
+    }
+
+    const rows = (data ?? []) as DbEntrepreneurRow[];
+    return rows.length > 0 ? mapDbRowToRecord(rows[0]) : null;
+}
+
+/**
+ * Saves attendance and Q1-Q5 survey via server-side RPC (updates audit automatically).
+ */
+export async function saveEntrepreneurSurvey(
+    recordId: string,
+    attendanceStatus: AttendanceStatus,
+    survey: SurveyResponses
+): Promise<EntrepreneurRecord> {
+    const { data, error } = await supabase.rpc('save_entrepreneur_survey', {
+        target_uuid: recordId,
+        new_attendance_status: attendanceStatus,
+        new_survey: survey,
+    });
+
+    if (error || !data) {
+        throw new Error(error?.message ?? 'Failed to save record.');
+    }
+
+    return mapDbRowToRecord(data as DbEntrepreneurRow);
+}
+
+export interface AdminRecordsQuery {
+    searchQuery: string;
+    panchayat: string;
+    status: 'All' | AttendanceStatus;
+    page: number;
+    pageSize: number;
+}
+
+export interface AdminRecordsResult {
+    records: EntrepreneurRecord[];
+    totalFilteredCount: number;
+}
+
+export interface AttendanceStats {
+    total: number;
+    attended: number;
+    notAttended: number;
+}
+
+/**
+ * Admin Dashboard: Live summary counts across all 1,500+ records.
+ */
+export async function fetchAttendanceStats(): Promise<AttendanceStats> {
+    const { data, error } = await supabase.rpc('get_attendance_stats');
+    if (error) throw new Error(error.message);
+
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+        total: Number(row?.total_count ?? 0),
+        attended: Number(row?.attended_count ?? 0),
+        notAttended: Number(row?.not_attended_count ?? 0),
+    };
+}
+
+/**
+ * Admin Dashboard: Server-side search, filter, and pagination (25 rows/page).
+ */
+export async function fetchAdminRecordsPage(
+    params: AdminRecordsQuery
+): Promise<AdminRecordsResult> {
+    const from = (params.page - 1) * params.pageSize;
+    const to = from + params.pageSize - 1;
+
+    let query = supabase
+        .from('entrepreneurs')
+        .select('*', { count: 'exact' })
+        .order('slno', { ascending: true, nullsFirst: false })
+        .order('id', { ascending: true })
+        .range(from, to);
+
+    if (params.panchayat !== 'All') {
+        query = query.eq('panchayat_name', params.panchayat);
+    }
+
+    if (params.status !== 'All') {
+        query = query.eq('attendance_status', params.status);
+    }
+
+    const q = params.searchQuery.trim();
+    if (q) {
+        if (UUID_REGEX.test(q)) {
+            query = query.eq('id', q);
+        } else {
+            query = query.or(
+                `entrepreneur_name.ilike.%${q}%,personal_phone.ilike.%${q}%,enterprise_phone.ilike.%${q}%`
+            );
+        }
+    }
+
+    const { data, count, error } = await query;
+    if (error) throw new Error(error.message);
+
+    return {
+        records: ((data ?? []) as DbEntrepreneurRow[]).map(mapDbRowToRecord),
+        totalFilteredCount: count ?? 0,
+    };
+}

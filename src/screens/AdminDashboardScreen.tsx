@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   ChevronLeft,
@@ -8,11 +8,15 @@ import {
   Users,
 } from 'lucide-react';
 import { PANCHAYATS } from '../data/mockData';
+import {
+  AttendanceStats,
+  fetchAdminRecordsPage,
+  fetchAttendanceStats,
+} from '../lib/recordsService';
 import { AttendanceStatus, EntrepreneurRecord } from '../types';
 
 interface AdminDashboardScreenProps {
-  records: EntrepreneurRecord[];
-  onSelectRecord: (recordId: string) => void;
+  onSelectRecord: (record: EntrepreneurRecord) => void;
 }
 
 const PAGE_SIZE = 25;
@@ -26,62 +30,83 @@ function getInitials(name: string): string {
 }
 
 export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
-  records,
   onSelectRecord,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedPanchayat, setSelectedPanchayat] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState<'All' | AttendanceStatus>('All');
   const [currentPage, setCurrentPage] = useState(1);
 
-  const stats = useMemo(() => {
-    let attended = 0;
-    for (const rec of records) {
-      if (rec.attendanceStatus === 'Attended') {
-        attended += 1;
-      }
-    }
-    return {
-      total: records.length,
-      attended,
-      notAttended: records.length - attended,
+  const [stats, setStats] = useState<AttendanceStats>({
+    total: 0,
+    attended: 0,
+    notAttended: 0,
+  });
+  const [paginatedRecords, setPaginatedRecords] = useState<EntrepreneurRecord[]>([]);
+  const [totalFilteredCount, setTotalFilteredCount] = useState(0);
+  const [isLoadingRecords, setIsLoadingRecords] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  // Debounce typing in search box by 300ms so we don't fire a DB query on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fetch overall dashboard counters from Postgres RPC
+  useEffect(() => {
+    let isMounted = true;
+    fetchAttendanceStats()
+      .then((result) => {
+        if (isMounted) setStats(result);
+      })
+      .catch((err) => {
+        if (isMounted) {
+          setLoadError(err instanceof Error ? err.message : 'Failed to load dashboard stats.');
+        }
+      });
+    return () => {
+      isMounted = false;
     };
-  }, [records]);
+  }, []);
 
-  const filteredRecords = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+  // Fetch current page (25 rows) whenever search, filters, or page changes
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoadingRecords(true);
+    setLoadError('');
 
-    return records.filter((rec) => {
-      if (query) {
-        const matchesSearch =
-          rec.id.toLowerCase().includes(query) ||
-          rec.entrepreneurName.toLowerCase().includes(query) ||
-          rec.personalPhone.toLowerCase().includes(query) ||
-          rec.enterprisePhone.toLowerCase().includes(query);
-        if (!matchesSearch) return false;
-      }
+    fetchAdminRecordsPage({
+      searchQuery: debouncedSearch,
+      panchayat: showFilters ? selectedPanchayat : 'All',
+      status: showFilters ? selectedStatus : 'All',
+      page: currentPage,
+      pageSize: PAGE_SIZE,
+    })
+      .then((result) => {
+        if (!isMounted) return;
+        setPaginatedRecords(result.records);
+        setTotalFilteredCount(result.totalFilteredCount);
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        setLoadError(err instanceof Error ? err.message : 'Failed to load records.');
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingRecords(false);
+      });
 
-      if (showFilters) {
-        if (selectedPanchayat !== 'All' && rec.panchayatName !== selectedPanchayat) {
-          return false;
-        }
-        if (selectedStatus !== 'All' && rec.attendanceStatus !== selectedStatus) {
-          return false;
-        }
-      }
+    return () => {
+      isMounted = false;
+    };
+  }, [debouncedSearch, showFilters, selectedPanchayat, selectedStatus, currentPage]);
 
-      return true;
-    });
-  }, [records, searchQuery, showFilters, selectedPanchayat, selectedStatus]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalFilteredCount / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-
-  const paginatedRecords = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredRecords.slice(start, start + PAGE_SIZE);
-  }, [filteredRecords, safePage]);
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
@@ -230,12 +255,20 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
         {/* Subheader Row */}
         <div className="flex items-center justify-between border-y border-slate-100 bg-slate-50/40 px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
-          <span>{filteredRecords.length.toLocaleString()} Records</span>
+          <span>{totalFilteredCount.toLocaleString()} Records</span>
           <span className="hidden sm:inline">Select a record to view or edit</span>
         </div>
 
         {/* Records Rows */}
-        {paginatedRecords.length === 0 ? (
+        {loadError ? (
+          <div className="px-6 py-8 text-center text-sm font-medium text-rose-600">
+            {loadError}
+          </div>
+        ) : isLoadingRecords ? (
+          <div className="px-6 py-12 text-center text-sm text-slate-500">
+            Loading records...
+          </div>
+        ) : paginatedRecords.length === 0 ? (
           <div className="px-6 py-12 text-center text-sm text-slate-500">
             No records match the current search or filter criteria.
           </div>
@@ -245,7 +278,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
               <button
                 key={rec.id}
                 type="button"
-                onClick={() => onSelectRecord(rec.id)}
+                onClick={() => onSelectRecord(rec)}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#F7FAF9] focus:bg-[#F7FAF9] focus:outline-none"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -287,7 +320,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
         )}
 
         {/* Pagination */}
-        {filteredRecords.length > PAGE_SIZE && (
+        {totalFilteredCount > PAGE_SIZE && (
           <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/40 px-5 py-3">
             <p className="text-xs text-slate-500">
               Page <span className="font-semibold text-slate-800">{safePage}</span> of{' '}

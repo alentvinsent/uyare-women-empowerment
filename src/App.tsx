@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
-import { createInitialRecords } from './data/mockData';
 import { fetchCurrentOfficerProfile, signOutOfficer } from './lib/authService';
+import { saveEntrepreneurSurvey } from './lib/recordsService';
 import { supabase } from './lib/supabase';
 import { AdminDashboardScreen } from './screens/AdminDashboardScreen';
 import { LoginScreen } from './screens/LoginScreen';
@@ -13,32 +13,13 @@ import {
   EntrepreneurRecord,
   SessionOfficer,
   SurveyResponses,
-} from './types'
-
-const STORAGE_KEY_RECORDS = 'udyamtrack_records_v1';
-
-function loadInitialRecords(): EntrepreneurRecord[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
-    if (raw) {
-      const parsed = JSON.parse(raw) as EntrepreneurRecord[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch {
-    // Fallback to fresh mock records if storage is unavailable
-  }
-  return createInitialRecords(1500);
-}
+} from './types';
 
 export const App: React.FC = () => {
-  // const authUsers = useMemo(() => createAuthUsers(), []);
-  const [records, setRecords] = useState<EntrepreneurRecord[]>(() => loadInitialRecords());
   const [currentUser, setCurrentUser] = useState<SessionOfficer | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [screen, setScreen] = useState<AppScreen>('login');
-  const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
+  const [selectedRecord, setSelectedRecord] = useState<EntrepreneurRecord | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -56,34 +37,34 @@ export const App: React.FC = () => {
       }
     }
 
-  restoreSession();
+    restoreSession();
 
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') {
-      setCurrentUser(null);
-      setSelectedRecordId(null);
-      setScreen('login');
-    }
-  });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setCurrentUser(null);
+        setSelectedRecord(null);
+        setScreen('login');
+      }
+    });
 
-  return () => {
-    isMounted = false;
-    subscription.unsubscribe();
-  };
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleLoginSuccess = (officer: SessionOfficer) => {
     setCurrentUser(officer);
-    setSelectedRecordId(null);
+    setSelectedRecord(null);
     setScreen(officer.role === 'admin' ? 'admin-dashboard' : 'uuid-search');
   };
 
   const handleLogout = async () => {
     await signOutOfficer();
     setCurrentUser(null);
-    setSelectedRecordId(null);
+    setSelectedRecord(null);
     setScreen('login');
   };
 
@@ -92,55 +73,34 @@ export const App: React.FC = () => {
       setScreen('login');
       return;
     }
-    setSelectedRecordId(null);
+    setSelectedRecord(null);
     setScreen(currentUser.role === 'admin' ? 'admin-dashboard' : 'uuid-search');
   };
 
-  const handleOpenRecord = (recordId: string) => {
-    setSelectedRecordId(recordId);
+  const handleOpenRecord = (record: EntrepreneurRecord) => {
+    setSelectedRecord(record);
     setScreen('person-details');
   };
 
-  const handleSaveRecord = (
+  const handleSaveRecord = async (
     recordId: string,
     attendanceStatus: AttendanceStatus,
     survey: SurveyResponses
   ) => {
-    if (!currentUser) return;
-    const timestamp = new Date().toISOString();
-
-    setRecords((prev) =>
-      prev.map((rec) =>
-        rec.id === recordId
-          ? {
-              ...rec,
-              attendanceStatus,
-              survey,
-              audit: {
-                updatedByUserId: currentUser.uniqueId,
-                updatedAt: timestamp,
-              },
-            }
-          : rec
-      )
-    );
+    const updated = await saveEntrepreneurSurvey(recordId, attendanceStatus, survey);
+    setSelectedRecord(updated);
   };
 
-  const selectedRecord = useMemo(
-    () => records.find((r) => r.id === selectedRecordId) ?? null,
-    [records, selectedRecordId]
-  );
-
-   if (authLoading) {
+  if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7FAF9] text-sm font-medium text-slate-600">
-        Loading...
+        Checking session...
       </div>
     );
   }
 
   if (!currentUser || screen === 'login') {
-    return <LoginScreen  onLoginSuccess={handleLoginSuccess} />;
+    return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
   }
 
   return (
@@ -153,11 +113,11 @@ export const App: React.FC = () => {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {screen === 'uuid-search' && (
-          <UuidSearchScreen records={records} onSelectRecord={handleOpenRecord} />
+          <UuidSearchScreen onSelectRecord={handleOpenRecord} />
         )}
 
         {screen === 'admin-dashboard' && currentUser.role === 'admin' && (
-          <AdminDashboardScreen records={records} onSelectRecord={handleOpenRecord} />
+          <AdminDashboardScreen onSelectRecord={handleOpenRecord} />
         )}
 
         {screen === 'person-details' && selectedRecord && (

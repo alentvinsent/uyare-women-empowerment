@@ -1,23 +1,25 @@
 import React, { useState } from 'react';
 import { ArrowRight, Search, UserX } from 'lucide-react';
+import { findByExactUuid } from '../lib/recordsService';
 import { EntrepreneurRecord } from '../types';
 
 interface UuidSearchScreenProps {
-  records: EntrepreneurRecord[];
-  onSelectRecord: (recordId: string) => void;
+  onSelectRecord: (record: EntrepreneurRecord) => void;
 }
 
 export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
-  records,
   onSelectRecord,
 }) => {
   const [uuidInput, setUuidInput] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
   const [matchedRecord, setMatchedRecord] = useState<EntrepreneurRecord | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState('');
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const query = uuidInput.trim().toLowerCase();
+    const query = uuidInput.trim();
+    setSearchError('');
 
     if (!query) {
       setHasSearched(true);
@@ -25,9 +27,20 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
       return;
     }
 
-    const exactMatch = records.find((rec) => rec.id.toLowerCase() === query) ?? null;
-    setMatchedRecord(exactMatch);
-    setHasSearched(true);
+    setIsSearching(true);
+    try {
+      const exactMatch = await findByExactUuid(query);
+      setMatchedRecord(exactMatch);
+      setHasSearched(true);
+    } catch (err) {
+      setMatchedRecord(null);
+      setHasSearched(true);
+      setSearchError(
+        err instanceof Error ? err.message : 'Unable to search right now. Please try again.'
+      );
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   return (
@@ -69,9 +82,10 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-[#0D6E5C] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 sm:shrink-0"
+              disabled={isSearching}
+              className="rounded-xl bg-[#0D6E5C] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:shrink-0"
             >
-              Search
+              {isSearching ? 'Searching...' : 'Search'}
             </button>
           </div>
         </form>
@@ -80,10 +94,17 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
       {/* Results Area: Completely empty before search */}
       {hasSearched && (
         <div>
-          {matchedRecord ? (
+          {searchError ? (
+            <div
+              role="alert"
+              className="rounded-2xl border border-rose-200/80 bg-rose-50 p-5 text-sm font-medium text-rose-700"
+            >
+              {searchError}
+            </div>
+          ) : matchedRecord ? (
             <button
               type="button"
-              onClick={() => onSelectRecord(matchedRecord.id)}
+              onClick={() => onSelectRecord(matchedRecord)}
               className="group w-full rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm transition hover:border-[#0D6E5C]/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] sm:p-6"
             >
               <div className="flex items-center justify-between gap-4">

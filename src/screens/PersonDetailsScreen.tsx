@@ -24,7 +24,7 @@ interface PersonDetailsScreenProps {
     recordId: string,
     attendanceStatus: AttendanceStatus,
     survey: SurveyResponses
-  ) => void;
+  ) => Promise<void>;
 }
 
 function formatAuditTimestamp(isoString: string): string {
@@ -48,12 +48,15 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
   );
   const [survey, setSurvey] = useState<SurveyResponses>(record.survey);
   const [validationError, setValidationError] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     setAttendanceStatus(record.attendanceStatus);
     setSurvey(record.survey);
     setValidationError('');
+    setSaveError('');
     setSaveSuccess(false);
   }, [record]);
 
@@ -81,9 +84,10 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveSuccess(false);
+    setSaveError('');
 
     for (const q of SURVEY_QUESTIONS) {
       const response = survey[q.key];
@@ -121,8 +125,17 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
     };
 
     setValidationError('');
-    onSave(record.id, attendanceStatus, sanitizedSurvey);
-    setSaveSuccess(true);
+    setIsSaving(true);
+    try {
+      await onSave(record.id, attendanceStatus, sanitizedSurvey);
+      setSaveSuccess(true);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error ? err.message : 'Failed to save changes. Please try again.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -365,10 +378,10 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
         <div className="sticky bottom-4 z-20">
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-5 py-3.5 shadow-lg backdrop-blur sm:flex-row sm:items-center">
             <div className="text-xs">
-              {validationError ? (
+              {validationError || saveError ? (
                 <span className="inline-flex items-center gap-1.5 font-medium text-rose-600">
                   <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{validationError}</span>
+                  <span>{validationError || saveError}</span>
                 </span>
               ) : saveSuccess ? (
                 <span className="inline-flex items-center gap-1.5 font-medium text-[#0D6E5C]">
@@ -384,10 +397,11 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D6E5C] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 sm:shrink-0"
+              disabled={isSaving}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D6E5C] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:shrink-0"
             >
-              <span>Save &amp; Submit</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{isSaving ? 'Saving...' : 'Save & Submit'}</span>
+              {!isSaving && <ArrowRight className="h-4 w-4" />}
             </button>
           </div>
         </div>
