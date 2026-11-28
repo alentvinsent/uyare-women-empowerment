@@ -47,7 +47,7 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
     <div className="mx-auto max-w-3xl space-y-6 pt-4 sm:pt-8">
       {/* Page Title */}
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0D6E5C]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
           Record Lookup
         </p>
         <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -60,7 +60,7 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
       </div>
 
       {/* UUID Search Box Card */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-slate-200/80 bg-surface p-5 shadow-sm sm:p-6">
         <form onSubmit={handleSearch}>
           <label
             htmlFor="uuid-search-input"
@@ -77,13 +77,13 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
                 value={uuidInput}
                 onChange={(e) => setUuidInput(e.target.value)}
                 placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15"
+                className="w-full rounded-xl border border-slate-200 bg-surface py-2.5 pl-10 pr-4 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 sm:text-sm"
               />
             </div>
             <button
               type="submit"
               disabled={isSearching}
-              className="rounded-xl bg-[#0D6E5C] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:shrink-0"
+              className="rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:shrink-0"
             >
               {isSearching ? 'Searching...' : 'Search'}
             </button>
@@ -97,7 +97,7 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
           {searchError ? (
             <div
               role="alert"
-              className="rounded-2xl border border-rose-200/80 bg-rose-50 p-5 text-sm font-medium text-rose-700"
+              className="rounded-2xl border border-status-danger-border/80 bg-status-danger-soft p-5 text-sm font-medium text-status-danger-text"
             >
               {searchError}
             </div>
@@ -105,30 +105,30 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
             <button
               type="button"
               onClick={() => onSelectRecord(matchedRecord)}
-              className="group w-full rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm transition hover:border-[#0D6E5C]/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] sm:p-6"
+              className="group w-full rounded-2xl border border-slate-200/80 bg-surface p-5 text-left shadow-sm transition hover:border-brand/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-brand sm:p-6"
             >
               <div className="flex items-center justify-between gap-4">
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="text-lg font-bold text-slate-900 group-hover:text-[#0D6E5C]">
+                    <h2 className="text-lg font-bold text-slate-900 group-hover:text-brand">
                       {matchedRecord.entrepreneurName}
                     </h2>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                         matchedRecord.attendanceStatus === 'Attended'
-                          ? 'bg-[#E6F4F1] text-[#0D6E5C]'
-                          : 'bg-amber-50 text-amber-700'
+                          ? 'border-brand/30 bg-brand-soft text-brand'
+                          : 'border-status-warning-border/50 bg-status-warning-soft text-status-warning-text'
                       }`}
                     >
                       {matchedRecord.attendanceStatus}
                     </span>
                   </div>
 
-                  <p className="mt-1 font-mono text-xs text-slate-400">
+                  <p className="mt-1 break-all font-mono text-xs text-slate-400">
                     {matchedRecord.id}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap gap-8 text-xs">
+                  <div className="mt-4 flex flex-wrap gap-4 text-xs sm:gap-8">
                     <div>
                       <span className="block text-slate-400">Panchayat</span>
                       <span className="mt-0.5 block font-semibold text-slate-800">
@@ -144,7 +144,7 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
                   </div>
                 </div>
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[#0D6E5C] transition group-hover:bg-[#0D6E5C] group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
                   <ArrowRight className="h-4 w-4" />
                 </div>
               </div>
@@ -152,7 +152,7 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
           ) : (
             <div
               role="status"
-              className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-sm"
+              className="rounded-2xl border border-slate-200/80 bg-surface p-6 text-center shadow-sm"
             >
               <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                 <UserX className="h-5 w-5" />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, ShieldCheck, Users } from 'lucide-react';
 import collabEdsLogo from '../assets/collab-eds.png';
 import collabIimkLogo from '../assets/collab-iimk.png';
 import collabKudumbashreeLogo from '../assets/collab-kudumbashree.png';
@@ -12,23 +12,33 @@ const COLLABORATIONS = [
   {
     name: 'Indian Institute of Management Kozhikode',
     shortLabel: 'IIM Kozhikode',
+    subtitle: 'Academic & Research Lead',
     logo: collabIimkLogo,
   },
   {
     name: 'Kudumbashree',
     shortLabel: 'Kudumbashree',
+    subtitle: 'Community Network',
     logo: collabKudumbashreeLogo,
   },
   {
     name: 'EDS',
     shortLabel: 'EDS',
+    subtitle: 'Partner Organization',
     logo: collabEdsLogo,
   },
   {
     name: 'Manappuram Foundation',
     shortLabel: 'Manappuram Foundation',
+    subtitle: 'CSR Partner',
     logo: collabManappuramLogo,
   },
+] as const;
+
+const HERO_HIGHLIGHTS = [
+  { icon: ShieldCheck, label: 'Role-Based Access' },
+  { icon: ClipboardCheck, label: 'Attendance & Survey' },
+  { icon: Users, label: 'Panchayat Tracking' },
 ] as const;
 
 interface LoginScreenProps {
@@ -46,7 +56,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
     setErrorMessage('');
 
     if (!userIdInput.trim() || !passwordInput) {
-      setErrorMessage('Please enter both your Unique ID and password.');
+      setErrorMessage('Please enter both your User ID and password.');
       return;
     }
 
@@ -66,108 +76,140 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
       {/* Left Hero Panel */}
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-[#084C3E] px-8 py-10 text-white sm:px-12 lg:px-14 lg:py-12">
-        {/* Decorative concentric rings */}
-        <div className="pointer-events-none absolute -bottom-28 -left-24 h-96 w-96 rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute -bottom-16 -left-12 h-72 w-72 rounded-full border border-white/10" />
+      <aside className="relative flex flex-col items-center overflow-hidden bg-brand-deep px-6 py-6 text-white sm:px-10 sm:py-7 lg:px-12 lg:py-6 xl:py-8">
+        {/* Subtle decorative background rings */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 top-1/2 h-[360px] w-[360px] -translate-y-1/2 rounded-full border border-white/[0.07]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-36 top-1/2 h-[500px] w-[500px] -translate-y-1/2 rounded-full border border-white/[0.05]"
+        />
 
-        {/* Brand & Collaborations */}
-        <div className="relative z-10 space-y-5">
-          {/* Logo */}
-          <div className="flex items-center gap-3.5">
+        <div className="relative z-10 flex w-full max-w-xl flex-1 flex-col items-center justify-between gap-3 text-center sm:items-start sm:text-left xl:gap-5">
+          {/* Brand Logo */}
+          <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-3 sm:text-left">
             <img
               src={uyareLogo}
               alt="Uyare logo"
-              className="h-14 w-14 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white/25"
+              className="h-12 w-12 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white/25 sm:h-10 sm:w-10 xl:h-11 xl:w-11"
             />
-            <div>
-              <p className="text-lg font-bold leading-tight tracking-tight text-white">Uyare</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200/80">
+            <div className="text-center sm:text-left">
+              <p className="pb-1 text-base font-bold leading-tight tracking-tight text-white sm:pb-0 xl:text-lg">
+                Uyare
+              </p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-hero-eyebrow/85">
                 An IIMK Research Project
               </p>
             </div>
           </div>
 
-          {/* Collaborations */}
-          <div className="max-w-xl">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-100/85">
-              In Collaboration With
+          {/* Middle Hero Content */}
+          <div className="my-auto w-full space-y-2 xl:space-y-2.5">
+            <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-brand-hero-eyebrow">
+              Field Operations &amp; Survey Portal
+            </span>
+
+            <h1 className="max-w-md text-2xl font-bold leading-[1.15] tracking-tight text-white sm:text-3xl lg:text-[30px] xl:text-[34px]">
+              Every voice heard.
+              <br />
+              Every visit counted.
+            </h1>
+
+            <p className="max-w-md text-[12.5px] leading-snug text-brand-hero-body/85 xl:text-[13.5px]">
+              A secure workspace for field teams to record attendance and capture meaningful
+              feedback from women entrepreneurs.
             </p>
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 sm:justify-start">
+              {HERO_HIGHLIGHTS.map(({ icon: Icon, label }) => (
+                <span
+                  key={label}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-brand-hero-body/90 xl:px-2.5 xl:py-1 xl:text-[10.5px]"
+                >
+                  <Icon className="h-3 w-3 text-brand-hero-eyebrow" />
+                  <span>{label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Collaborations */}
+          <div className="w-full space-y-1.5 xl:space-y-2">
+            <div className="flex items-center gap-3">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-hero-eyebrow/75">
+                In Collaboration With
+              </span>
+              <span className="h-px flex-1 bg-white/15" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 xl:gap-3">
               {COLLABORATIONS.map((partner) => (
                 <div
                   key={partner.shortLabel}
-                  title={partner.name}
-                  className="flex h-24 items-center justify-center rounded-2xl bg-white px-4 py-2.5 shadow-md ring-1 ring-white/30 transition-shadow hover:shadow-lg sm:h-28"
+                  className="flex flex-col justify-between overflow-hidden rounded-xl bg-surface px-3 py-2 shadow-lg shadow-black/15 ring-1 ring-white/10 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:px-3.5 sm:py-2"
                 >
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    className="max-h-full max-w-full w-auto object-contain"
-                  />
+                  <div className="flex h-11 items-center justify-center sm:h-12 xl:h-14">
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      title={partner.name}
+                      className="h-full w-auto max-w-full object-contain"
+                    />
+                  </div>
+                  <div className="mt-1 border-t border-slate-100 pt-1 text-center">
+                    <p className="truncate text-[11px] font-semibold leading-tight text-slate-800">
+                      {partner.shortLabel}
+                    </p>
+                    <p className="truncate text-[9.5px] leading-tight text-slate-500">
+                      {partner.subtitle}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </div>
-
-        {/* Hero Copy */}
-        <div className="relative z-10 my-8 max-w-md lg:my-6">
-          <div className="mb-6 h-1 w-10 rounded-full bg-amber-400" />
-          <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
-            Every visit counted.
-            <br />
-            Every voice heard.
-          </h1>
-          <p className="mt-5 text-sm leading-relaxed text-emerald-100/80 sm:text-base">
-            A secure workspace for field teams to record attendance and capture meaningful
-            feedback from entrepreneurs.
-          </p>
-        </div>
-
-        {/* Footer Note */}
-        <p className="relative z-10 text-xs text-emerald-200/60">
-          Secure access &bull; Authorized personnel only
-        </p>
       </aside>
 
       {/* Right Sign-in Form Panel */}
-      <main className="flex flex-col items-center justify-center bg-[#F7FAF9] px-6 py-12 sm:px-10">
-        <div className="w-full max-w-md">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0D6E5C]">
+      <main className="flex flex-col items-center justify-center bg-canvas px-6 py-10 sm:px-12 lg:px-14 lg:py-12">
+        <div className="w-full max-w-[360px]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
             Welcome Back
           </p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px] sm:leading-tight">
             Sign in to continue
           </h2>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1 text-[13px] text-slate-500">
             Enter your authorized account credentials.
           </p>
 
-                    <form onSubmit={handlePrimarySubmit} className="mt-8 space-y-5">
+          <form onSubmit={handlePrimarySubmit} className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="login-user-id"
-                className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600"
+                className="mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-600"
               >
-                Unique ID
+                User ID
               </label>
               <input
                 id="login-user-id"
                 type="text"
                 value={userIdInput}
                 onChange={(e) => setUserIdInput(e.target.value)}
-                placeholder="Enter your unique ID (e.g. officer-1)"
+                placeholder="Enter your user ID"
                 autoComplete="username"
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15 disabled:opacity-60"
+                className="w-full rounded-lg border border-slate-300/85 bg-surface px-3.5 py-[7.5px] text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:opacity-60"
               />
             </div>
 
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600"
+                className="mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-600"
               >
                 Password
               </label>
@@ -179,14 +221,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
                 placeholder="Enter your password"
                 autoComplete="current-password"
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15 disabled:opacity-60"
+                className="w-full rounded-lg border border-slate-300/85 bg-surface px-3.5 py-[7.5px] text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:opacity-60"
               />
             </div>
 
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200/80 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+                className="!mt-5 rounded-lg border border-status-danger-border/80 bg-status-danger-soft px-3.5 py-2.5 text-xs font-medium leading-snug text-status-danger-text"
               >
                 {errorMessage}
               </div>
@@ -195,21 +237,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0D6E5C] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                errorMessage ? '!mt-5' : ''
+              }`}
             >
               <span>{isSubmitting ? 'Signing in...' : 'Login'}</span>
-              {!isSubmitting && <ArrowRight className="h-4 w-4" />}
+              {!isSubmitting && <ArrowRight className="h-3.5 w-3.5" />}
             </button>
           </form>
-
-          {/* Subtle Demo Access Box */}
-          <div className="mt-4 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-center text-xs text-slate-500">
-            <span className="font-semibold text-slate-700">Demo access:</span>{' '}
-            <code className="text-slate-600">admin</code> /{' '}
-            <code className="text-slate-600">admin123</code> &nbsp;or&nbsp;{' '}
-            <code className="text-slate-600">user</code> /{' '}
-            <code className="text-slate-600">user123</code>
-          </div>
 
           {/* User Fallback Access Trigger */}
           {/* <div className="mt-5 text-center">
@@ -219,15 +254,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
                 setShowFallback((prev) => !prev);
                 setFallbackError('');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D6E5C] underline decoration-[#0D6E5C]/50 underline-offset-4 transition hover:text-[#084C3E]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand underline decoration-brand/50 underline-offset-4 transition hover:text-brand-deep"
             >
               <span>User fallback access</span>
             </button>
 
             {showFallback && (
-              <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm">
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-surface p-4 text-left shadow-sm">
                 <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-700">
-                  <KeyRound className="h-4 w-4 text-[#0D6E5C]" />
+                  <KeyRound className="h-4 w-4 text-brand" />
                   <span>Fallback OTP Verification</span>
                 </div>
 
@@ -239,11 +274,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
                   onChange={(e) => setOtpInput(e.target.value)}
                   placeholder="Enter OTP code (optional for preview)"
                   aria-label="One-Time Password"
-                  className="mb-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15"
+                  className="mb-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15"
                 />
 
                 {fallbackError && (
-                  <p className="mb-3 text-xs font-medium text-rose-600">{fallbackError}</p>
+                  <p className="mb-3 text-xs font-medium text-status-danger">{fallbackError}</p>
                 )}
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -257,7 +292,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
                   <button
                     type="button"
                     onClick={() => handleFallbackAccess('user')}
-                    className="rounded-lg bg-[#0D6E5C] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#095547]"
+                    className="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover"
                   >
                     User OTP
                   </button>

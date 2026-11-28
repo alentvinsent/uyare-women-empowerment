@@ -153,7 +153,7 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
       {/* Top Record Header */}
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0D6E5C]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
             Person Record
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -171,7 +171,7 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
       </div>
 
       {/* Profile Details Card (All 9 fields in 3-col grid) */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-surface shadow-sm">
         <div className="border-b border-slate-100 px-6 py-4">
           <h2 className="text-sm font-bold text-slate-900">Profile details</h2>
           <p className="mt-0.5 text-xs text-slate-400">
@@ -265,7 +265,7 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Attendance Selector Card */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-surface shadow-sm">
           <div className="border-b border-slate-100 px-6 py-4">
             <h2 className="text-sm font-bold text-slate-900">Attendance</h2>
             <p className="mt-0.5 text-xs text-slate-400">
@@ -282,8 +282,8 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
               }}
               className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
                 attendanceStatus === 'Attended'
-                  ? 'border-[#0D6E5C] bg-[#E6F4F1] text-[#0D6E5C]'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'border-brand bg-brand-soft text-brand'
+                  : 'border-slate-200 bg-surface text-slate-600 hover:bg-slate-50'
               }`}
             >
               <UserCheck className="h-4 w-4" />
@@ -298,8 +298,8 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
               }}
               className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
                 attendanceStatus === 'Not Attended'
-                  ? 'border-amber-500 bg-amber-50 text-amber-800'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'border-status-warning-border bg-status-warning-soft text-status-warning-strong'
+                  : 'border-slate-200 bg-surface text-slate-600 hover:bg-slate-50'
               }`}
             >
               <XCircle className="h-4 w-4" />
@@ -309,7 +309,7 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
         </section>
 
         {/* 5-Question Survey Card */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-surface shadow-sm">
           <div className="border-b border-slate-100 px-6 py-4">
             <h2 className="text-sm font-bold text-slate-900">Survey responses</h2>
             <p className="mt-0.5 text-xs text-slate-400">
@@ -325,7 +325,7 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
               return (
                 <div key={q.key} className="px-6 py-5">
                   <p className="text-sm font-semibold text-slate-800">
-                    <span className="mr-2 text-xs font-bold text-[#0D6E5C]">Q{q.number}</span>
+                    <span className="mr-2 text-xs font-bold text-brand">Q{q.number}</span>
                     {q.prompt}
                   </p>
 
@@ -337,8 +337,8 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
                           key={opt}
                           className={`min-w-[84px] cursor-pointer rounded-xl border px-5 py-2.5 text-center text-xs font-semibold transition ${
                             isSelected
-                              ? 'border-[#0D6E5C] bg-[#E6F4F1] text-[#0D6E5C]'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                              ? 'border-brand bg-brand-soft text-brand'
+                              : 'border-slate-200 bg-surface text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                           }`}
                         >
                           <input
@@ -364,7 +364,7 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
                         onChange={(e) => handleOtherTextChange(q.key, e.target.value)}
                         placeholder="Please specify details..."
                         aria-label={`Details for question ${q.number}`}
-                        className="w-full rounded-xl border border-[#0D6E5C] bg-white px-4 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15 sm:text-sm"
+                        className="w-full rounded-xl border border-brand bg-surface px-4 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/15 sm:text-sm"
                       />
                     </div>
                   )}
@@ -376,15 +376,15 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
 
         {/* Sticky Bottom Action Bar */}
         <div className="sticky bottom-4 z-20">
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-5 py-3.5 shadow-lg backdrop-blur sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-surface/95 px-5 py-3.5 shadow-lg backdrop-blur sm:flex-row sm:items-center">
             <div className="text-xs">
               {validationError || saveError ? (
-                <span className="inline-flex items-center gap-1.5 font-medium text-rose-600">
+                <span className="inline-flex items-center gap-1.5 font-medium text-status-danger">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{validationError || saveError}</span>
                 </span>
               ) : saveSuccess ? (
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#0D6E5C]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-brand">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>Saved successfully. You can edit and re-submit anytime.</span>
                 </span>
@@ -398,7 +398,7 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D6E5C] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:shrink-0"
             >
               <span>{isSaving ? 'Saving...' : 'Save & Submit'}</span>
               {!isSaving && <ArrowRight className="h-4 w-4" />}

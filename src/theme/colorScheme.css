@@ -1,0 +1,90 @@
+/**
+ * ============================================================================
+ * CENTRALIZED COLOR SCHEME
+ * ============================================================================
+ * Edit any hex color below to re-theme the app. Changes apply live in dev mode.
+ *
+ * QUICK GUIDE:
+ *   1. GLOBAL / SHARED       -> Brand accent, buttons, backgrounds, cards & text
+ *   2. LOGIN SCREEN          -> Left dark hero panel & hero text
+ *   3. ADMIN DASHBOARD       -> Top summary cards (Total, Attended, Not Attended)
+ *   4. ATTENDANCE & DETAILS  -> "Not Attended" badges & Person Details toggle
+ *   5. ERRORS & ALERTS       -> Validation text & error alert boxes
+ * ============================================================================
+ */
+
+:root {
+  /* --------------------------------------------------------------------------
+   * 1. GLOBAL / SHARED COLORS (Used across Navbar, Login, Search, Admin & Details)
+   * -------------------------------------------------------------------------- */
+
+  /* Login button color inactive  */
+  --color-brand: #0F776F;
+  /* Login button hover */
+  --color-brand-hover: #0D5149;
+  /* Login button active */
+  /* Hover background on primary buttons (Login, Search, Save & Submit) */
+  --color-brand-soft: #F0FDFB;
+  /* Light brand tint: "Attended" badges, selected options, navbar avatar circle, search arrow pill */
+  --color-canvas: #F4F9F7;
+  /* Main page background, Login right panel, Admin filter box, table row hover */
+  --color-surface: #FFFFFF;
+  /* White cards, inputs, dropdown menus, Navbar header, sticky save bar, Login partner strip */
+  --color-ink: #000000;
+  /* Default body text color */
+
+
+  /* --------------------------------------------------------------------------
+   * 2. LOGIN SCREEN COLORS (src/screens/LoginScreen.tsx)
+   *    Also uses Global: --color-canvas, --color-surface, --color-brand, --color-brand-hover
+   * -------------------------------------------------------------------------- */
+  --color-brand-deep: #0D5149;
+  /* An IIMK Research Project */
+  --color-brand-hero-eyebrow: #97F6E5;
+  /* Left hero subtitle ("An IIMK Research Project") & bottom security text */
+  --color-brand-hero-body: #97F6E5;
+  /* Left hero description paragraph text */
+
+
+  /* --------------------------------------------------------------------------
+   * 3. ADMIN DASHBOARD COLORS (src/screens/AdminDashboardScreen.tsx)
+   *    Also uses Global: --color-brand, --color-brand-soft, --color-canvas, --color-surface
+   * -------------------------------------------------------------------------- */
+  /* "Total Records" summary card icon */
+  --color-status-info: #1E293B;
+  --color-status-info-soft: #F1F5F9;
+
+  /* "Attended" summary card icon */
+  --color-status-success: #0F776F;
+  --color-status-success-soft: #F0FDFB;
+
+  /* "Not Attended" summary card icon (background also shared with "Not Attended" badges/button below) */
+  --color-status-warning: #B45309;
+  --color-status-warning-soft: #FFFBEB;
+
+
+  /* --------------------------------------------------------------------------
+   * 4. ATTENDANCE STATUS & PERSON DETAILS (Admin, UUID Search & PersonDetailsScreen)
+   *    Note: "Attended" uses Global --color-brand & --color-brand-soft.
+   *    "Not Attended" background uses --color-status-warning-soft above.
+   * -------------------------------------------------------------------------- */
+  --color-status-warning-text: #B45309;
+  /* "Not Attended" pill badge text (Admin Dashboard & UUID Search) */
+  --color-status-warning-border: #F59E0B;
+  /* "Not Attended" selected button border (Person Details) */
+  --color-status-warning-strong: #92400E;
+  /* "Not Attended" selected button text (Person Details) */
+
+
+  /* --------------------------------------------------------------------------
+   * 5. ERRORS & ALERTS (Login, UUID Search, Admin Dashboard & Person Details)
+   * -------------------------------------------------------------------------- */
+  --color-status-danger: #E11D48;
+  /* Inline error text (Admin load error & Person Details validation/save error) */
+  --color-status-danger-soft: #FFF1F2;
+  /* Error alert box background (Login & UUID Search) */
+  --color-status-danger-border: #e9929c;
+  /* Error alert box border (Login & UUID Search) */
+  --color-status-danger-text: #BE123C;
+  /* Error alert box text (Login & UUID Search) */
+}

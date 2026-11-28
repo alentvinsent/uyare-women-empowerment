@@ -216,7 +216,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
     <div className="space-y-6 pt-2">
       {/* Header */}
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0D6E5C]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">
           Overview
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -229,45 +229,45 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
       {/* Live Summary Counters */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-surface p-5 shadow-sm">
           <div>
             <p className="text-xs font-medium text-slate-500">Total Records</p>
             <p className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-slate-900">
               {stats.total.toLocaleString()}
             </p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-status-info/25 bg-status-info-soft text-status-info">
             <Users className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-surface p-5 shadow-sm">
           <div>
             <p className="text-xs font-medium text-slate-500">Attended</p>
             <p className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-slate-900">
               {stats.attended.toLocaleString()}
             </p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-status-success/30 bg-status-success-soft text-status-success">
             <Check className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-surface p-5 shadow-sm">
           <div>
             <p className="text-xs font-medium text-slate-500">Not Attended</p>
             <p className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-slate-900">
               {stats.notAttended.toLocaleString()}
             </p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-status-warning-border/50 bg-status-warning-soft text-status-warning">
             <Clock className="h-5 w-5" />
           </div>
         </div>
       </section>
 
       {/* Unified Search, Filters & Records List Card */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <section className="rounded-2xl border border-slate-200/80 bg-surface shadow-sm">
         {/* Search + Show Filters Row */}
         <div className="p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -279,7 +279,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search by UUID, name, or phone"
                 aria-label="Search records"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15"
+                className="w-full rounded-xl border border-slate-200 bg-surface py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
               />
             </div>
 
@@ -288,7 +288,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                 type="checkbox"
                 checked={showFilters}
                 onChange={(e) => handleToggleFilters(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-[#0D6E5C] focus:ring-[#0D6E5C]"
+                className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
               />
               <span>Show Filters</span>
             </label>
@@ -315,7 +315,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   : 'overflow-hidden'
               }`}
             >
-              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200/80 bg-[#F7FAF9] p-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200/80 bg-canvas p-4 sm:grid-cols-2">
               {/* Searchable Panchayat Dropdown */}
               <div ref={panchayatDropdownRef} className="relative">
                 <div className="mb-1.5 flex h-4 items-center justify-between">
@@ -330,7 +330,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                       type="button"
                       disabled={!showFilters}
                       onClick={() => handleSelectPanchayat('All')}
-                      className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#0D6E5C] hover:underline"
+                      className="text-[10px] font-bold uppercase tracking-[0.06em] text-brand hover:underline"
                     >
                       All
                     </button>
@@ -347,9 +347,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                     setIsStatusOpen(false);
                     setIsPanchayatOpen((open) => !open);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15 ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-surface px-3 py-2 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-brand/15 ${
                     isPanchayatOpen
-                      ? 'border-[#0D6E5C] ring-2 ring-[#0D6E5C]/15'
+                      ? 'border-brand ring-2 ring-brand/15'
                       : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
@@ -362,13 +362,13 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   </span>
                   <ChevronDown
                     className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${
-                      isPanchayatOpen ? 'rotate-180 text-[#0D6E5C]' : ''
+                      isPanchayatOpen ? 'rotate-180 text-brand' : ''
                     }`}
                   />
                 </button>
 
                 {isPanchayatOpen && (
-                  <div className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                  <div className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-lg">
                     {/* Search Input Inside Dropdown */}
                     <div className="border-b border-slate-100 bg-slate-50/70 p-2">
                       <div className="relative">
@@ -386,7 +386,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                           }}
                           placeholder="Search panchayat or ID..."
                           aria-label="Search panchayats"
-                          className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15"
+                          className="w-full rounded-lg border border-slate-200 bg-surface py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
                         />
                         {panchayatSearch && (
                           <button
@@ -415,13 +415,13 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                           onClick={() => handleSelectPanchayat('All')}
                           className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${
                             selectedPanchayat === 'All'
-                              ? 'bg-[#E6F4F1] text-[#0D6E5C]'
+                              ? 'bg-brand-soft text-brand'
                               : 'text-slate-700 hover:bg-slate-50'
                           }`}
                         >
                           <span>All Panchayats</span>
                           {selectedPanchayat === 'All' && (
-                            <Check className="h-3.5 w-3.5 shrink-0 text-[#0D6E5C]" />
+                            <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
                           )}
                         </button>
                       </div>
@@ -444,7 +444,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                                   onClick={() => handleSelectPanchayat(p.name)}
                                   className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition ${
                                     isSelected
-                                      ? 'bg-[#E6F4F1] font-semibold text-[#0D6E5C]'
+                                      ? 'bg-brand-soft font-semibold text-brand'
                                       : 'text-slate-700 hover:bg-slate-50'
                                   }`}
                                 >
@@ -452,13 +452,13 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                                   <span className="flex shrink-0 items-center gap-2">
                                     <span
                                       className={`font-mono text-[11px] ${
-                                        isSelected ? 'text-[#0D6E5C]/80' : 'text-slate-400'
+                                        isSelected ? 'text-brand/80' : 'text-slate-400'
                                       }`}
                                     >
                                       {p.id}
                                     </span>
                                     {isSelected && (
-                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#0D6E5C]" />
+                                      <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
                                     )}
                                   </span>
                                 </button>
@@ -492,16 +492,16 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                     setIsPanchayatOpen(false);
                     setIsStatusOpen((open) => !open);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15 ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-surface px-3 py-2 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-brand/15 ${
                     isStatusOpen
-                      ? 'border-[#0D6E5C] ring-2 ring-[#0D6E5C]/15'
+                      ? 'border-brand ring-2 ring-brand/15'
                       : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <span className="truncate text-slate-800">{selectedStatus}</span>
                   <ChevronDown
                     className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${
-                      isStatusOpen ? 'rotate-180 text-[#0D6E5C]' : ''
+                      isStatusOpen ? 'rotate-180 text-brand' : ''
                     }`}
                   />
                 </button>
@@ -510,7 +510,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   <ul
                     role="listbox"
                     aria-label="Attendance status options"
-                    className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+                    className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-surface p-1 shadow-lg"
                   >
                     {(['All', 'Attended', 'Not Attended'] as const).map((statusOption) => {
                       const isSelected = selectedStatus === statusOption;
@@ -523,13 +523,13 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                             onClick={() => handleSelectStatus(statusOption)}
                             className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition ${
                               isSelected
-                                ? 'bg-[#E6F4F1] font-semibold text-[#0D6E5C]'
+                                ? 'bg-brand-soft font-semibold text-brand'
                                 : 'text-slate-700 hover:bg-slate-50'
                             }`}
                           >
                             <span>{statusOption}</span>
                             {isSelected && (
-                              <Check className="h-3.5 w-3.5 shrink-0 text-[#0D6E5C]" />
+                              <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
                             )}
                           </button>
                         </li>
@@ -550,7 +550,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
             <span className="inline-flex items-center gap-2">
               <span>{totalFilteredCount.toLocaleString()} Records</span>
               {hasLoadedOnce && isLoadingRecords && (
-                <span className="inline-flex items-center gap-1 text-[#0D6E5C]">
+                <span className="inline-flex items-center gap-1 text-brand">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   <span>Updating</span>
                 </span>
@@ -561,7 +561,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
           {/* Records Rows */}
           {loadError ? (
-            <div className="px-6 py-8 text-center text-sm font-medium text-rose-600">
+            <div className="px-6 py-8 text-center text-sm font-medium text-status-danger">
               {loadError}
             </div>
           ) : !hasLoadedOnce && isLoadingRecords ? (
@@ -583,7 +583,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   key={rec.id}
                   type="button"
                   onClick={() => onSelectRecord(rec)}
-                  className="flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-[#F7FAF9] focus:bg-[#F7FAF9] focus:outline-none"
+                  className="flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-canvas focus:bg-canvas focus:outline-none"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
@@ -616,10 +616,10 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
                   <div className="flex shrink-0 items-center justify-end gap-3 sm:w-[138px]">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                         rec.attendanceStatus === 'Attended'
-                          ? 'bg-[#E6F4F1] text-[#0D6E5C]'
-                          : 'bg-amber-50 text-amber-700'
+                          ? 'border-brand/30 bg-brand-soft text-brand'
+                          : 'border-status-warning-border/50 bg-status-warning-soft text-status-warning-text'
                       }`}
                     >
                       {rec.attendanceStatus}
@@ -643,7 +643,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Prev</span>
@@ -652,7 +652,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-3.5 w-3.5" />

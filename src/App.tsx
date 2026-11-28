@@ -93,7 +93,7 @@ export const App: React.FC = () => {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7FAF9] text-sm font-medium text-slate-600">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-sm font-medium text-slate-600">
         Checking session...
       </div>
     );
@@ -104,7 +104,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7FAF9]">
+    <div className="flex min-h-screen flex-col bg-canvas">
       <Navbar
         currentUser={currentUser}
         onLogout={handleLogout}

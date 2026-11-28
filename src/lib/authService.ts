@@ -46,7 +46,7 @@ export async function signInOfficer(
     );
 
     if (rpcError || !internalEmail) {
-        throw new Error('The Unique ID or password is incorrect. Please try again.');
+        throw new Error('The User ID or password is incorrect. Please try again.');
     }
 
     //verify password using Supabase Auth
@@ -56,7 +56,7 @@ export async function signInOfficer(
     });
 
     if (authError) {
-        throw new Error('The Unique ID or password is incorrect. Please try again.');
+        throw new Error('The User ID or password is incorrect. Please try again.');
     }
 
     //load officer profile (role + name) and confirm can_login is true
