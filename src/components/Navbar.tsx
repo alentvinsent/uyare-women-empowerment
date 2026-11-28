@@ -1,10 +1,10 @@
 import React from 'react';
 import { LogOut } from 'lucide-react';
 import uyareLogo from '../assets/uyare-logo.png';
-import { AuthUser } from '../types';
+import { SessionOfficer } from '../types';
 
 interface NavbarProps {
-  currentUser: AuthUser;
+  currentUser: SessionOfficer;
   onLogout: () => void;
   onNavigateHome: () => void;
 }
@@ -23,7 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigateHome,
 }) => {
   const isAdmin = currentUser.role === 'admin';
-  const roleTitle = isAdmin ? 'Administrator' : 'Field User';
+  const roleTitle = currentUser.officerName || (isAdmin ? 'Administrator' : 'Field Officer');
   const initials = getInitials(roleTitle);
 
   return (
@@ -53,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-2.5">
             <div className="hidden text-right sm:block">
               <p className="text-xs font-semibold leading-tight text-slate-800">{roleTitle}</p>
-              <p className="font-mono text-[11px] text-slate-400">{currentUser.id}</p>
+              <p className="font-mono text-[11px] text-slate-400">{currentUser.uniqueId}</p>
             </div>
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E6F4F1] text-xs font-bold text-[#0D6E5C]">
               {initials}

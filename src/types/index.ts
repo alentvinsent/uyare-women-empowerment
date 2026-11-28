@@ -53,3 +53,12 @@ export interface AuthUser {
 }
 
 export type AppScreen = 'login' | 'uuid-search' | 'person-details' | 'admin-dashboard';
+
+export type OfficerRole = 'admin' | 'officer';
+
+export interface SessionOfficer {
+  authId: string;
+  uniqueId: string;
+  officerName: string;
+  role: OfficerRole;
+}

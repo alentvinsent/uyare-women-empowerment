@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Navbar } from './components/Navbar';
-import { createAuthUsers, createInitialRecords } from './data/mockData';
+import { createInitialRecords } from './data/mockData';
+import { fetchCurrentOfficerProfile, signOutOfficer } from './lib/authService';
+import { supabase } from './lib/supabase';
 import { AdminDashboardScreen } from './screens/AdminDashboardScreen';
 import { LoginScreen } from './screens/LoginScreen';
 import { PersonDetailsScreen } from './screens/PersonDetailsScreen';
@@ -8,10 +10,10 @@ import { UuidSearchScreen } from './screens/UuidSearchScreen';
 import {
   AppScreen,
   AttendanceStatus,
-  AuthUser,
   EntrepreneurRecord,
+  SessionOfficer,
   SurveyResponses,
-} from './types';
+} from './types'
 
 const STORAGE_KEY_RECORDS = 'udyamtrack_records_v1';
 
@@ -31,27 +33,55 @@ function loadInitialRecords(): EntrepreneurRecord[] {
 }
 
 export const App: React.FC = () => {
-  const authUsers = useMemo(() => createAuthUsers(), []);
+  // const authUsers = useMemo(() => createAuthUsers(), []);
   const [records, setRecords] = useState<EntrepreneurRecord[]>(() => loadInitialRecords());
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [currentUser, setCurrentUser] = useState<SessionOfficer | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [screen, setScreen] = useState<AppScreen>('login');
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-    } catch {
-      // Ignore storage quota errors in preview environments
-    }
-  }, [records]);
+    let isMounted = true;
 
-  const handleLoginSuccess = (user: AuthUser) => {
-    setCurrentUser(user);
+    async function restoreSession() {
+      try {
+        const officer = await fetchCurrentOfficerProfile();
+        if (!isMounted) return;
+        if (officer) {
+          setCurrentUser(officer);
+          setScreen(officer.role === 'admin' ? 'admin-dashboard' : 'uuid-search');
+        }
+      } finally {
+        if (isMounted) setAuthLoading(false);
+      }
+    }
+
+  restoreSession();
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') {
+      setCurrentUser(null);
+      setSelectedRecordId(null);
+      setScreen('login');
+    }
+  });
+
+  return () => {
+    isMounted = false;
+    subscription.unsubscribe();
+  };
+  }, []);
+
+  const handleLoginSuccess = (officer: SessionOfficer) => {
+    setCurrentUser(officer);
     setSelectedRecordId(null);
-    setScreen(user.role === 'admin' ? 'admin-dashboard' : 'uuid-search');
+    setScreen(officer.role === 'admin' ? 'admin-dashboard' : 'uuid-search');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOutOfficer();
     setCurrentUser(null);
     setSelectedRecordId(null);
     setScreen('login');
@@ -87,7 +117,7 @@ export const App: React.FC = () => {
               attendanceStatus,
               survey,
               audit: {
-                updatedByUserId: currentUser.id,
+                updatedByUserId: currentUser.uniqueId,
                 updatedAt: timestamp,
               },
             }
@@ -101,8 +131,16 @@ export const App: React.FC = () => {
     [records, selectedRecordId]
   );
 
+   if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7FAF9] text-sm font-medium text-slate-600">
+        Loading...
+      </div>
+    );
+  }
+
   if (!currentUser || screen === 'login') {
-    return <LoginScreen users={authUsers} onLoginSuccess={handleLoginSuccess} />;
+    return <LoginScreen  onLoginSuccess={handleLoginSuccess} />;
   }
 
   return (

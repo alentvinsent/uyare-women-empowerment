@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowRight, KeyRound } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import collabEdsLogo from '../assets/collab-eds.png';
 import collabIimkLogo from '../assets/collab-iimk.png';
 import collabKudumbashreeLogo from '../assets/collab-kudumbashree.png';
 import collabManappuramLogo from '../assets/collab-manappuram.png';
 import uyareLogo from '../assets/uyare-logo.png';
-import { AuthUser } from '../types';
+import { signInOfficer } from '../lib/authService';
+import { SessionOfficer } from '../types';
 
 const COLLABORATIONS = [
   {
@@ -31,74 +32,34 @@ const COLLABORATIONS = [
 ] as const;
 
 interface LoginScreenProps {
-  users: AuthUser[];
-  onLoginSuccess: (user: AuthUser) => void;
+  onLoginSuccess: (officer: SessionOfficer) => void;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLoginSuccess }) => {
+export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   const [userIdInput, setUserIdInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [showFallback, setShowFallback] = useState(false);
-  const [otpInput, setOtpInput] = useState('');
-  const [fallbackError, setFallbackError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handlePrimarySubmit = (e: React.FormEvent) => {
+  const handlePrimarySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
 
-    const normalizedInput = userIdInput.trim().toLowerCase();
-    if (!normalizedInput || !passwordInput) {
-      setErrorMessage('The user ID or password is incorrect. Please try again.');
+    if (!userIdInput.trim() || !passwordInput) {
+      setErrorMessage('Please enter both your Unique ID and password.');
       return;
     }
 
-    // Support shorthand demo aliases ("admin" -> admin-001, "user" -> user-001) plus all 101 accounts
-    const resolvedId =
-      normalizedInput === 'admin'
-        ? 'admin-001'
-        : normalizedInput === 'user'
-          ? 'user-001'
-          : normalizedInput;
-
-    const matchedUser = users.find(
-      (u) => u.id.toLowerCase() === resolvedId || u.name.toLowerCase() === normalizedInput
-    );
-
-    if (!matchedUser || matchedUser.password !== passwordInput) {
-      setErrorMessage('The user ID or password is incorrect. Please try again.');
-      return;
-    }
-
-    onLoginSuccess(matchedUser);
-  };
-
-  const handleFallbackAccess = (mode: 'admin' | 'user') => {
-    setFallbackError('');
-    const code = otpInput.trim();
-    if (code && code.length < 4) {
-      setFallbackError('Enter a valid OTP code (at least 4 digits) or leave blank for demo access.');
-      return;
-    }
-
-    if (mode === 'admin') {
-      const adminUser = users.find((u) => u.role === 'admin') ?? {
-        id: 'admin-001',
-        name: 'Administrator',
-        role: 'admin',
-        password: '',
-      };
-      onLoginSuccess(adminUser);
-    } else {
-      const regularUser =
-        users.find((u) => u.id === 'user-018') ??
-        users.find((u) => u.role === 'user') ?? {
-          id: 'user-001',
-          name: 'Field User',
-          role: 'user',
-          password: '',
-        };
-      onLoginSuccess(regularUser);
+    setIsSubmitting(true);
+    try {
+      const officer = await signInOfficer(userIdInput, passwordInput);
+      onLoginSuccess(officer);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Unable to sign in. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -183,22 +144,23 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLoginSuccess 
             Enter your authorized account credentials.
           </p>
 
-          <form onSubmit={handlePrimarySubmit} className="mt-8 space-y-5">
+                    <form onSubmit={handlePrimarySubmit} className="mt-8 space-y-5">
             <div>
               <label
                 htmlFor="login-user-id"
                 className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600"
               >
-                User Name / ID
+                Unique ID
               </label>
               <input
                 id="login-user-id"
                 type="text"
                 value={userIdInput}
                 onChange={(e) => setUserIdInput(e.target.value)}
-                placeholder="Enter your user ID"
+                placeholder="Enter your unique ID (e.g. officer-1)"
                 autoComplete="username"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15"
+                disabled={isSubmitting}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15 disabled:opacity-60"
               />
             </div>
 
@@ -216,7 +178,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLoginSuccess 
                 onChange={(e) => setPasswordInput(e.target.value)}
                 placeholder="Enter your password"
                 autoComplete="current-password"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15"
+                disabled={isSubmitting}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0D6E5C] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C]/15 disabled:opacity-60"
               />
             </div>
 
@@ -231,10 +194,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLoginSuccess 
 
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0D6E5C] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2"
+              disabled={isSubmitting}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0D6E5C] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#095547] focus:outline-none focus:ring-2 focus:ring-[#0D6E5C] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span>Login</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{isSubmitting ? 'Signing in...' : 'Login'}</span>
+              {!isSubmitting && <ArrowRight className="h-4 w-4" />}
             </button>
           </form>
 
@@ -248,7 +212,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLoginSuccess 
           </div>
 
           {/* User Fallback Access Trigger */}
-          <div className="mt-5 text-center">
+          {/* <div className="mt-5 text-center">
             <button
               type="button"
               onClick={() => {
@@ -300,7 +264,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLoginSuccess 
                 </div>
               </div>
             )}
-          </div>
+          </div> */}
         </div>
       </main>
     </div>
