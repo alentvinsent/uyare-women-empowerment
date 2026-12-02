@@ -8,6 +8,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { SURVEY_QUESTIONS } from '../data/mockData';
+import { getAttendanceStatusLabel } from '../lib/attendanceLabels';
 import {
   AttendanceStatus,
   EntrepreneurRecord,
@@ -286,8 +287,8 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
                   : 'border-slate-200 bg-surface text-slate-600 hover:bg-slate-50'
               }`}
             >
-              <UserCheck className="h-4 w-4" />
-              <span>Attended</span>
+              <UserCheck className="h-4 w-4 shrink-0" />
+              <span>{getAttendanceStatusLabel('Attended')}</span>
             </button>
 
             <button
@@ -302,8 +303,8 @@ export const PersonDetailsScreen: React.FC<PersonDetailsScreenProps> = ({
                   : 'border-slate-200 bg-surface text-slate-600 hover:bg-slate-50'
               }`}
             >
-              <XCircle className="h-4 w-4" />
-              <span>Not Attended</span>
+              <XCircle className="h-4 w-4 shrink-0" />
+              <span>{getAttendanceStatusLabel('Not Attended')}</span>
             </button>
           </div>
         </section>

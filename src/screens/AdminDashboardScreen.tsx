@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { PANCHAYATS } from '../data/mockData';
+import { getAttendanceStatusLabel } from '../lib/attendanceLabels';
 import {
   AttendanceStats,
   fetchAdminRecordsPage,
@@ -243,7 +244,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
         <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-surface p-5 shadow-sm">
           <div>
-            <p className="text-xs font-medium text-slate-500">Attended</p>
+            <p className="text-xs font-medium text-slate-500">
+              {getAttendanceStatusLabel('Attended')}
+            </p>
             <p className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-slate-900">
               {stats.attended.toLocaleString()}
             </p>
@@ -255,7 +258,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
 
         <div className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-surface p-5 shadow-sm">
           <div>
-            <p className="text-xs font-medium text-slate-500">Not Attended</p>
+            <p className="text-xs font-medium text-slate-500">
+              {getAttendanceStatusLabel('Not Attended')}
+            </p>
             <p className="mt-3 text-3xl font-bold tracking-tight tabular-nums text-slate-900">
               {stats.notAttended.toLocaleString()}
             </p>
@@ -498,7 +503,9 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                       : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <span className="truncate text-slate-800">{selectedStatus}</span>
+                  <span className="truncate text-slate-800">
+                    {getAttendanceStatusLabel(selectedStatus)}
+                  </span>
                   <ChevronDown
                     className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${
                       isStatusOpen ? 'rotate-180 text-brand' : ''
@@ -527,7 +534,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                                 : 'text-slate-700 hover:bg-slate-50'
                             }`}
                           >
-                            <span>{statusOption}</span>
+                            <span>{getAttendanceStatusLabel(statusOption)}</span>
                             {isSelected && (
                               <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
                             )}
@@ -614,15 +621,15 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center justify-end gap-3 sm:w-[138px]">
+                  <div className="flex shrink-0 items-center justify-end gap-3 sm:w-[190px]">
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                         rec.attendanceStatus === 'Attended'
                           ? 'border-brand/30 bg-brand-soft text-brand'
                           : 'border-status-warning-border/50 bg-status-warning-soft text-status-warning-text'
                       }`}
                     >
-                      {rec.attendanceStatus}
+                      {getAttendanceStatusLabel(rec.attendanceStatus)}
                     </span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
                   </div>

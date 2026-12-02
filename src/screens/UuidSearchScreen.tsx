@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Search, UserX, X } from 'lucide-react';
 import { PANCHAYATS } from '../data/mockData';
+import { getAttendanceStatusLabel } from '../lib/attendanceLabels';
 import { searchEntrepreneurs } from '../lib/recordsService';
 import { EntrepreneurRecord } from '../types';
 
@@ -377,13 +378,13 @@ export const UuidSearchScreen: React.FC<UuidSearchScreenProps> = ({
                           {matchedRecord.entrepreneurName}
                         </h2>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                          className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                             matchedRecord.attendanceStatus === 'Attended'
                               ? 'border-brand/30 bg-brand-soft text-brand'
                               : 'border-status-warning-border/50 bg-status-warning-soft text-status-warning-text'
                           }`}
                         >
-                          {matchedRecord.attendanceStatus}
+                          {getAttendanceStatusLabel(matchedRecord.attendanceStatus)}
                         </span>
                       </div>
 
