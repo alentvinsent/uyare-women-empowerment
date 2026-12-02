@@ -29,6 +29,108 @@ export async function findByExactUuid(
     return rows.length > 0 ? mapDbRowToRecord(rows[0]) : null;
 }
 
+export interface OfficerSearchParams {
+    searchQuery: string;
+    panchayat: string;
+}
+
+function isPhoneSearchInput(value: string): boolean {
+    const trimmed = value.trim();
+    if (!trimmed) return false;
+    const digits = trimmed.replace(/\D/g, '');
+    return /^[+\d\s().-]+$/.test(trimmed) && digits.length > 0;
+}
+
+/**
+ * Officer: Search entrepreneurs by panchayat name, phone number, and/or selected panchayat filter.
+ */
+export async function searchEntrepreneurs(
+    params: OfficerSearchParams
+): Promise<EntrepreneurRecord[]> {
+    const trimmedQuery = params.searchQuery.trim();
+    const panchayatFilter = params.panchayat.trim() || 'All';
+
+    if (!trimmedQuery && panchayatFilter === 'All') {
+        return [];
+    }
+
+    const { data, error } = await supabase.rpc('search_entrepreneurs', {
+        search_text: trimmedQuery,
+        filter_panchayat: panchayatFilter,
+    });
+
+    if (!error) {
+        return ((data ?? []) as DbEntrepreneurRow[]).map(mapDbRowToRecord);
+    }
+
+    const isMissingRpc =
+        error.code === 'PGRST202' ||
+        error.message.toLowerCase().includes('search_entrepreneurs');
+
+    if (!isMissingRpc) {
+        throw new Error(error.message);
+    }
+
+    // Fallback if direct SELECT RLS is enabled instead of the search_entrepreneurs RPC
+    const { data: probeData, error: probeError } = await supabase
+        .from('entrepreneurs')
+        .select('id')
+        .limit(1);
+
+    if (probeError || !probeData || probeData.length === 0) {
+        throw new Error(
+            'Search function is not configured in Supabase yet. Please run supabase/search_entrepreneurs.sql in your Supabase SQL Editor.'
+        );
+    }
+
+    let query = supabase
+        .from('entrepreneurs')
+        .select('*')
+        .order('slno', { ascending: true, nullsFirst: false })
+        .order('id', { ascending: true });
+
+    if (panchayatFilter !== 'All') {
+        query = query.eq('panchayat_name', panchayatFilter);
+    }
+
+    if (trimmedQuery) {
+        if (isPhoneSearchInput(trimmedQuery)) {
+            const digits = trimmedQuery.replace(/\D/g, '');
+            const lastTen = digits.length >= 10 ? digits.slice(-10) : digits;
+            const spacedTen =
+                lastTen.length === 10
+                    ? `${lastTen.slice(0, 5)} ${lastTen.slice(5)}`
+                    : trimmedQuery;
+            const filters = [
+                `personal_phone.ilike.%${trimmedQuery}%`,
+                `enterprise_phone.ilike.%${trimmedQuery}%`,
+            ];
+            if (lastTen) {
+                filters.push(
+                    `personal_phone.ilike.%${lastTen}%`,
+                    `enterprise_phone.ilike.%${lastTen}%`
+                );
+            }
+            if (spacedTen && spacedTen !== trimmedQuery) {
+                filters.push(
+                    `personal_phone.ilike.%${spacedTen}%`,
+                    `enterprise_phone.ilike.%${spacedTen}%`
+                );
+            }
+            query = query.or(filters.join(','));
+        } else {
+            query = query.ilike('panchayat_name', `%${trimmedQuery}%`);
+        }
+    }
+
+    const { data: rows, error: queryError } = await query;
+    if (queryError) {
+        throw new Error(queryError.message);
+    }
+
+    return ((rows ?? []) as DbEntrepreneurRow[]).map(mapDbRowToRecord);
+}
+
 /**
  * Saves attendance and Q1-Q5 survey via server-side RPC (updates audit automatically).
  */
